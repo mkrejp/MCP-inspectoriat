@@ -4,6 +4,20 @@ This workspace runs the official MCP Inspector and a profile-aware dashboard.
 Choose a server in the dashboard to restart the Inspector against that isolated
 profile and reset its statistics.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  user[Browser] -->|Google sign-in, port 4173| dash[Dashboard<br/>scripts/dashboard-server.mjs]
+  dash --> store[(Encrypted credentials<br/>/data/credentials.enc)]
+  dash -->|start-inspector.mjs, profile-runtime.mjs| insp[MCP Inspector UI + proxy<br/>port 5173, private]
+  insp -->|stdio via npx| local[Local servers: GitHub, Postgres, Brave, Fetch, Sequential Thinking]
+  insp -->|Streamable HTTP| remote[FastMCP aggregator, Lunar MCPX,<br/>RAG timer, MCPServ Dev Lodge<br/>mcp.animarium.ai/mcp]
+  dash -->|monitor-transport.mjs| remote
+```
+
+`configs/profiles.json` lists the profiles; each profile's `configs/<name>.json` uses the standard `mcpServers` shape. The `mcpserv-dev-lodge` profile points at `https://mcp.animarium.ai/mcp` (PRs #11 and #12). *Assumption:* component roles inferred from the script names and this README on `main` (2026-12-10).
+
 ## Configure Credentials
 
 Copy the template and configure an encryption key for local use:
